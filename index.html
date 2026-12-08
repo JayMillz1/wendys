@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wendy's | Fresh Burgers, Fries & Frostys</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2024;background:#fff}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#c8102e;color:#fff;position:sticky;top:0;z-index:50}
+nav .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+nav .cartbtn{background:#fff;color:#c8102e;border:none;padding:9px 16px;border-radius:20px;font-weight:700;cursor:pointer}
+#cartCount{background:#2b2024;color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;font-size:12px}
+.hero{background:#c8102e;color:#fff;text-align:center;padding:34px 16px}
+.hero img{width:100%;max-width:900px;border-radius:12px;display:block;margin:0 auto 16px}
+.hero h1{font-size:32px;margin-bottom:8px}
+.hero p{opacity:.95;margin-bottom:16px}
+.btn{display:inline-block;background:#2b2024;color:#fff;padding:12px 26px;border-radius:24px;text-decoration:none;font-weight:700;border:none;cursor:pointer;font-size:15px}
+.menu{max-width:900px;margin:0 auto;padding:40px 16px}
+.menu h2{text-align:center;font-size:26px;margin-bottom:6px}
+.menu .sub{text-align:center;color:#7a6a70;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{border:1px solid #f0e3e6;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.card .pad{padding:14px}
+.card h3{font-size:17px;margin-bottom:4px}
+.card p{font-size:14px;color:#7a6a70;min-height:38px}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.price{font-weight:800;color:#c8102e;font-size:17px}
+.add{background:#c8102e;color:#fff;border:none;padding:8px 16px;border-radius:18px;font-weight:700;cursor:pointer}
+.add:active{transform:scale(.96)}
+footer{text-align:center;padding:26px 12px;background:#2b2024;color:#cbb}
+footer a{color:#ffd7dd}
+#cartPanel{position:fixed;top:0;right:-380px;width:340px;max-width:92vw;height:100%;background:#fff;box-shadow:-4px 0 20px rgba(0,0,0,.2);transition:right .25s;z-index:100;display:flex;flex-direction:column}
+#cartPanel.open{right:0}
+#cartPanel header{display:flex;justify-content:space-between;align-items:center;background:#c8102e;color:#fff;padding:14px 16px;font-weight:700}
+#cartPanel header button{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+#cartItems{flex:1;overflow:auto;padding:12px 16px}
+.ci{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #eee;padding:9px 0;font-size:14px}
+.ci .q button{border:1px solid #ddd;background:#fff;border-radius:6px;width:22px;cursor:pointer}
+#cartFoot{padding:14px 16px;border-top:1px solid #eee}
+#cartFoot .tot{display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;font-size:17px}
+.empty{color:#999;text-align:center;padding:30px 0}
+#checkout{display:none;max-width:520px;margin:0 auto;padding:30px 16px}
+#checkout h2{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+#summary{background:#faf3f4;border:1px solid #f0e3e6;border-radius:10px;padding:12px;margin:14px 0;font-size:14px}
+#summary .tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-top:6px}
+#confirm{display:none;max-width:520px;margin:0 auto;padding:40px 16px;text-align:center}
+#confirm h2{color:#c8102e;margin-bottom:10px}
+#orderBox{background:#faf3f4;border:1px solid #f0e3e6;border-radius:10px;padding:16px;margin:14px 0;text-align:left;font-size:14px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">&#127834; Wendy's</div>
+  <button class="cartbtn" onclick="openCart()">Cart <span id="cartCount">0</span></button>
+</nav>
+
+<section class="hero" id="top">
+  <img src="hero.jpg" alt="Burger, fries and frosty">
+  <h1>Fresh Burgers. Real Fries. Cold Frostys.</h1>
+  <p>Made to order, every single time. Order ahead and skip the line.</p>
+  <a class="btn" href="#menu" onclick="showMenu()">See the menu</a>
+</section>
+
+<section class="menu" id="menu">
+  <h2>The Menu</h2>
+  <div class="sub">Tap add to put it in your bag. Checkout at the end.</div>
+  <div class="grid" id="menuGrid"></div>
+</section>
+
+<section id="checkout">
+  <h2>Checkout</h2>
+  <div id="summary"></div>
+  <label>Name</label><input id="fName" placeholder="Your name">
+  <label>Phone</label><input id="fPhone" placeholder="Your phone number">
+  <label>Pickup or delivery?</label>
+  <select id="fMode"><option>Pickup at the counter</option><option>Drive thru</option><option>Delivery</option></select>
+  <label>Anything else? (no pickles, extra sauce...)</label><textarea id="fNotes" rows="2" placeholder="Notes for the kitchen"></textarea>
+  <p style="font-size:12px;color:#999;margin-top:8px">Payment: pay at pickup with cash or card. Nothing is charged here.</p>
+  <br>
+  <button class="btn" onclick="placeOrder()">Place my order</button>
+</section>
+
+<section id="confirm">
+  <h2>&#9989; Order placed!</h2>
+  <div id="orderBox"></div>
+  <p>Your order is saved. We'll have it hot and ready.</p>
+  <br><a class="btn" href="#top" onclick="showMenu()">Back to the menu</a>
+</section>
+
+<div id="cartPanel">
+  <header><span>Your bag</span><button onclick="closeCart()">&#10005;</button></header>
+  <div id="cartItems"></div>
+  <div id="cartFoot">
+    <div class="tot"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="btn" style="width:100%" onclick="goCheckout()">Checkout</button>
+  </div>
+</div>
+
+<footer>
+  Call or text (407) 885-4830 &middot; milionjay985@gmail.com<br>
+  &copy; 2026 Wendy's &middot; Made fresh every day
+</footer>
+
+<script>
+const MENU=[
+ {id:'burger',name:'Bacon Double Stack',price:6.49,desc:'Two square patties, cheese and bacon on a toasted bun.',img:'burger.jpg'},
+ {id:'chicken',name:'Spicy Chicken Sandwich',price:5.99,desc:'Crispy chicken, pickles and lettuce with a kick.',img:'chicken.jpg'},
+ {id:'fries',name:'Natural-Cut Fries',price:2.29,desc:'Hot, crispy, sea-salted. The perfect side.',img:'fries.jpg'},
+ {id:'frosty',name:'Chocolate Frosty',price:2.49,desc:'Thick, cold and classic. Not a milkshake.',img:'frosty.jpg'}
+];
+let cart={};
+document.getElementById('menuGrid').innerHTML=MENU.map(m=>`
+ <div class="card">
+  <img src="${m.img}" alt="${m.name}">
+  <div class="pad">
+   <h3>${m.name}</h3><p>${m.desc}</p>
+   <div class="row"><span class="price">$${m.price.toFixed(2)}</span>
+   <button class="add" onclick="add('${m.id}')">Add to bag</button></div>
+  </div>
+ </div>`).join('');
+function add(id){cart[id]=(cart[id]||0)+1;render();flash()}
+function flash(){const b=document.getElementById('cartCount');b.style.transform='scale(1.4)';setTimeout(()=>b.style.transform='',150)}
+function chg(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render()}
+function total(){return MENU.reduce((s,m)=>s+(cart[m.id]||0)*m.price,0)}
+function render(){
+ const n=Object.values(cart).reduce((a,b)=>a+b,0);
+ document.getElementById('cartCount').textContent=n;
+ document.getElementById('cartItems').innerHTML=n===0?'<div class="empty">Your bag is empty.<br>Tap add on anything you like.</div>'
+  :MENU.filter(m=>cart[m.id]).map(m=>`<div class="ci"><span>${m.name}<br><small>$${m.price.toFixed(2)}</small></span>
+   <span class="q"><button onclick="chg('${m.id}',-1)">&#8722;</button> ${cart[m.id]} <button onclick="chg('${m.id}',1)">&#43;</button></span></div>`).join('');
+ document.getElementById('cartTotal').textContent='$'+total().toFixed(2);
+}
+function openCart(){render();document.getElementById('cartPanel').classList.add('open')}
+function closeCart(){document.getElementById('cartPanel').classList.remove('open')}
+function showMenu(){document.getElementById('checkout').style.display='none';document.getElementById('confirm').style.display='none';document.getElementById('menu').style.display='block'}
+function goCheckout(){
+ if(total()===0){alert('Your bag is empty!');return}
+ closeCart();
+ document.getElementById('summary').innerHTML=MENU.filter(m=>cart[m.id]).map(m=>`<div>${cart[m.id]} &times; ${m.name} &nbsp; $${(cart[m.id]*m.price).toFixed(2)}</div>`).join('')+`<div class="tot"><span>Total</span><span>$${total().toFixed(2)}</span></div>`;
+ document.getElementById('menu').style.display='none';document.getElementById('confirm').style.display='none';
+ document.getElementById('checkout').style.display='block';window.scrollTo(0,0);
+}
+function placeOrder(){
+ const name=document.getElementById('fName').value.trim(),phone=document.getElementById('fPhone').value.trim();
+ if(!name||!phone){alert('Please add your name and phone number.');return}
+ const num='W'+Math.floor(1000+Math.random()*9000);
+ const lines=MENU.filter(m=>cart[m.id]).map(m=>`${cart[m.id]}x ${m.name} ($${(cart[m.id]*m.price).toFixed(2)})`).join(', ');
+ const mode=document.getElementById('fMode').value,notes=document.getElementById('fNotes').value.trim();
+ document.getElementById('orderBox').innerHTML=`<b>Order #${num}</b><br>${lines}<br>Total: <b>$${total().toFixed(2)}</b><br>${mode}<br>Name: ${name}<br>${notes?'Notes: '+notes:''}`;
+ document.getElementById('checkout').style.display='none';
+ document.getElementById('confirm').style.display='block';window.scrollTo(0,0);
+ cart={};render();
+}
+render();
+</script>
+</body>
+</html>
